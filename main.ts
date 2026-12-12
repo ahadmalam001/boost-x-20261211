@@ -13,6 +13,7 @@ const EXPECTED_ACCOUNT = "ahadmalam2026";
 type PostCheck = {
   url: string;
   account: string | null;
+  statusId: string | null;
   ok: boolean;
 };
 
@@ -20,14 +21,14 @@ type PostCheck = {
 // nothing else: no query string, no fragment, no extra path segments.
 function checkPost(raw: unknown): PostCheck {
   if (typeof raw !== "string") {
-    return { url: String(raw), account: null, ok: false };
+    return { url: String(raw), account: null, statusId: null, ok: false };
   }
 
   let parsed: URL;
   try {
     parsed = new URL(raw);
   } catch {
-    return { url: raw, account: null, ok: false };
+    return { url: raw, account: null, statusId: null, ok: false };
   }
 
   const segments = parsed.pathname.split("/").filter((part) => part !== "");
@@ -43,7 +44,7 @@ function checkPost(raw: unknown): PostCheck {
     parsed.search === "" &&
     parsed.hash === "";
 
-  return { url: raw, account, ok };
+  return { url: raw, account, statusId: ok ? statusId : null, ok };
 }
 
 function loadPosts(): unknown[] {
@@ -70,13 +71,20 @@ function main(): void {
   const allValid = checks.length > 0 && checks.every((check) => check.ok);
   const allFromOneAccount =
     accounts.size === 1 && accounts.has(EXPECTED_ACCOUNT);
+  // Each listed post must be a different post: the same status id twice
+  // would waste a slot and quote one pool post two times.
+  const statusIds = checks
+    .map((check) => check.statusId)
+    .filter((id) => id !== null);
+  const distinctPosts = new Set(statusIds).size === checks.length;
 
   const summary = {
     post_count: checks.length,
     x_account: EXPECTED_ACCOUNT,
     all_from_one_account: allFromOneAccount,
     all_valid: allValid,
-    complete: allValid && allFromOneAccount,
+    distinct_posts: distinctPosts,
+    complete: allValid && allFromOneAccount && distinctPosts,
   };
 
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");

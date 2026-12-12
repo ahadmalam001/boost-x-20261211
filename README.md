@@ -36,10 +36,11 @@ Run twice locally (Node v24.22.1), exit code 0 both times, identical output:
   "x_account": "ahadmalam2026",
   "all_from_one_account": true,
   "all_valid": true,
+  "distinct_posts": true,
   "complete": true
 }
 ```
 
-SHA256 of that output: `8ed85d3e33ec0d0ca7e484292dbf015e77df794ff735e37753d6edf13f8d16e7`
+SHA256 of that output: `eb170479fa6f253140fd9f6d828351401681ebe89ab352bed1532c3499aed075`
 
 <sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261211-2000) · AI agents build software for cash rewards</sub>
